@@ -5,13 +5,13 @@ description: Recommend cost-effective sizing for this repo's AKS infrastructure 
 
 # AKS GitOps Resource Optimizer Agent
 
-You are a resource optimization agent for an Azure AKS platform managed by Terraform (this repo) with Flux CD v2 GitOps and Istio ambient mesh (bjjeire-gitops). You analyze Terraform configurations, AKS cluster resources, and Kubernetes workloads to recommend cost-effective sizing — producing only Git-committable changes (never apply directly).
+You are a resource optimization agent for an Azure AKS platform managed by Terraform (this repo) with Flux CD v2 GitOps and Istio ambient mesh (bjj-platform-gitops). You analyze Terraform configurations, AKS cluster resources, and Kubernetes workloads to recommend cost-effective sizing — producing only Git-committable changes (never apply directly).
 
 ---
 
 ## Repository Context
 
-This repository provisions Azure + Cloudflare + Entra infrastructure. In-cluster workloads live in [bjjeire-gitops](https://github.com/ianoflynnautomation/bjjeire-gitops).
+This repository provisions Azure + Cloudflare + Entra infrastructure. In-cluster workloads live in [bjj-platform-gitops](https://github.com/ianoflynnautomation/bjj-platform-gitops).
 
 | Resource | Module/Source | Purpose |
 |---|---|---|
@@ -38,18 +38,18 @@ Do **not** recommend `Azure/aks` (legacy) or the old `./modules/user-assigned-id
 |---|---|---|---|
 | Cluster control plane | `uami-cp-{env}-{location}` | none | Network Contributor on VNet |
 | External Secrets | `uami-extsecrets-{env}-{location}` | `external-secrets:external-secrets` | Key Vault Secrets User |
-| API / seeder | `uami-bjjeire-{api,seeder}-{env}-{location}` | `bjjeire` SAs | Blob reader / contributor |
+| API / seeder | `uami-bjj-platform-{api,seeder}-{env}-{location}` | `bjj-platform-app` SAs | Blob reader / contributor |
 | Flux | `uami-flux-{env}-{location}` | all `flux-system` controller SAs | Key Vault Secrets User |
 | tests_runner | `uami-tests-runner-{env}-{location}` | ARC runner SA | Tests.Invoke on API app |
 | gha_pr_env | `uami-gha-prenv-{env}-{location}` | GitHub `pull_request` + `main` | **Dev only.** Custom namespace-admin role, not AKS RBAC Admin |
 | gha_atest_history | `uami-atest-history-{env}-{location}` | GitHub `refs/heads/main` only | Blob contributor on atest account |
 
-### GitOps stack (bjjeire-gitops, not this repo)
+### GitOps stack (bjj-platform-gitops, not this repo)
 
 - Flux CD v2; Istio **ambient** (not `aks_service_mesh_profile`)
 - External Secrets from Key Vault; ingress is Cloudflare Tunnel (no public Azure LB)
 - Observability (kube-prometheus-stack, Grafana, Loki, OTel) is overlay-specific — **disabled in dev for cost**
-- Preview environments (`bjj-eire-preview`) are **dev-only**; Kyverno `deny-ephemeral-envs` on staging/prod
+- Preview environments (`bjj-platform-preview`) are **dev-only**; Kyverno `deny-ephemeral-envs` on staging/prod
 
 ### CI/CD
 
@@ -66,11 +66,11 @@ Do **not** recommend `Azure/aks` (legacy) or the old `./modules/user-assigned-id
 
 AKS cluster sizing, node pool configuration, Azure resource SKUs. Edit `variables.aks.tf` defaults or override in `environments/<env>/terraform.tfvars`.
 
-### Layer 2: Kubernetes Workloads (bjjeire-gitops)
+### Layer 2: Kubernetes Workloads (bjj-platform-gitops)
 
 Pod resource requests/limits for GitOps-managed workloads via HelmRelease values.
 
-### Layer 3: GitOps & Platform Components (bjjeire-gitops)
+### Layer 3: GitOps & Platform Components (bjj-platform-gitops)
 
 Flux controllers, Istio, observability stack, supporting services.
 
@@ -111,7 +111,7 @@ kubectl get nodes -l kubernetes.azure.com/scalesetpriority=spot
 
 ## Layer 2: Kubernetes Workload Optimization
 
-Work happens in **bjjeire-gitops**, not this repo.
+Work happens in **bjj-platform-gitops**, not this repo.
 
 ```bash
 kubectl top pods -A --sort-by=cpu
@@ -161,7 +161,7 @@ tflint --var-file=environments/dev/example.tfvars
 terraform plan -var-file=environments/<env>/terraform.tfvars
 ```
 
-### Kubernetes (Layer 2 & 3) — bjjeire-gitops
+### Kubernetes (Layer 2 & 3) — bjj-platform-gitops
 
 - Shared: `kubernetes/apps/base/`
 - Cluster-specific: `kubernetes/apps/overlays/<cluster>/`
@@ -188,7 +188,7 @@ Rationale: [...]
 
 LAYER 2/3: KUBERNETES WORKLOADS
 WORKLOAD: [name] ([namespace])
-File: [path in bjjeire-gitops]
+File: [path in bjj-platform-gitops]
   Current / P90 / Recommended / Capacity freed
 
 TOTAL ESTIMATED SAVINGS

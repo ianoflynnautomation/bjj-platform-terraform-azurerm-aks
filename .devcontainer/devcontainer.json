@@ -10,12 +10,14 @@
       "upgradePackages": true
     },
     "ghcr.io/devcontainers/features/git:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {},
     "ghcr.io/devcontainers/features/terraform:1": {
       "version": "1.15.3",
 
       "tflint": "0.53.0",
       "terragrunt": "latest",
       "installTerraformDocs": true,
+      "terraformDocsVersion": "0.24.0",
       "installSentinel": false,
       "installTFsec": false
     },

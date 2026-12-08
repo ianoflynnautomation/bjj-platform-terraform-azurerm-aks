@@ -116,7 +116,7 @@ app_registration_owner_object_ids = [
   "<backup-object-id>",        # second human owner — never just one
 ]
 
-bjjeire_spa_redirect_uris = [
+spa_redirect_uris = [
   "https://bjjeire.com",
   "http://localhost:3000",     # dev/test envs only — strip from prod
 ]
@@ -132,7 +132,7 @@ aks_admin_group_display_names = ["grp-bjjeire-aks-admins"]
 
 Dev PR-env CI uses **repo-level** GitHub Actions secrets. This stack is the source of truth for `AZURE_CLIENT_ID`, `AZURE_TESTS_CLIENT_ID` / `AZURE_TESTS_CLIENT_SECRET`, `AZURE_API_SCOPE`, CF Access, and Playwright user secrets — plus `AKS_*` variables. Do **not** set `github_manage_actions_oidc = false` on dev: that is what left CI on deleted Entra apps after teardown (`AADSTS700016` / `AADSTS7000215`). Do **not** `gh secret set` as the standing process.
 
-The PR-env UAMI (`gha_pr_env`) is created on **dev only** (Flux preview and wait-ready CI target `aks-bjjeire-dev-sdc-01`; staging/prod overlays omit `bjj-eire-preview` and Kyverno `deny-ephemeral-envs` rejects those namespaces). Prod fail-closed: `aks_local_account_disabled = true`, a non-empty `aks_api_server_authorized_ip_ranges` unless the cluster is private, and Playwright / Cloudflare tests-token flags off. Applying prod without authorized CIDRs will error at plan. Do **not** set `aks_private_cluster_enabled = true` while plan/apply and PR-env wait-ready run on GitHub-hosted runners — they need a public API.
+The PR-env UAMI (`gha_pr_env`) is created on **dev only** (Flux preview and wait-ready CI target `aks-bjj-platform-dev-sdc-01`; staging/prod overlays omit `bjj-platform-preview` and Kyverno `deny-ephemeral-envs` rejects those namespaces). Prod fail-closed: `aks_local_account_disabled = true`, a non-empty `aks_api_server_authorized_ip_ranges` unless the cluster is private, and Playwright / Cloudflare tests-token flags off. Applying prod without authorized CIDRs will error at plan. Do **not** set `aks_private_cluster_enabled = true` while plan/apply and PR-env wait-ready run on GitHub-hosted runners — they need a public API.
 
 Node subnets disable default outbound access and send egress through a NAT Gateway (`aks_outbound_type = userAssignedNATGateway`). The system pool lands on the **system** subnet; apps/runners stay on **workload**. Key Vault gets a private endpoint in `PrivateEndpointSubnet` plus `privatelink.vaultcore.azure.net` so External Secrets stays on the VNet. Leave `kv_public_network_access_enabled = true`. The prod example uses `kv_network_acls.default_action = Deny` with operator/CI CIDRs in `ip_rules`; empty `ip_rules` with Deny blocks both laptop apply and GitHub-hosted apply.
 
@@ -204,8 +204,8 @@ terraform apply tfplan
 > **Requires Global Admin or Privileged Role Admin.**
 
 ```bash
-API_ID=$(terraform output -raw bjjeire_api_client_id)
-SPA_ID=$(terraform output -raw bjjeire_spa_client_id)
+API_ID=$(terraform output -raw bjj_platform_api_client_id)
+SPA_ID=$(terraform output -raw bjj_platform_spa_client_id)
 OAUTH2_ID=$(terraform output -raw oauth2_proxy_client_id)
 
 az ad app permission admin-consent --id "$API_ID"
@@ -225,7 +225,7 @@ Entra ID P1 or higher. **Always start in report-only mode**, observe for one wee
 
 - Require phishing-resistant MFA for all admin roles
 - Block legacy auth tenant-wide
-- Sign-in risk policy on `bjjeire-spa-*` and `oauth2-proxy-*` *(Entra P2)*
+- Sign-in risk policy on `bjj-platform-spa-*` and `oauth2-proxy-*` *(Entra P2)*
 - Exclude break-glass accounts from every policy
 
 ### 4. Break-glass accounts
@@ -251,9 +251,9 @@ Activation: max 4 hours, MFA + business justification required. **Keep break-gla
 Set as GitHub Actions repo secrets:
 
 ```
-VITE_APP_MSAL_CLIENT_ID = <bjjeire_spa_client_id>
-VITE_APP_MSAL_TENANT_ID = <bjjeire_spa_msal_tenant_id>
-VITE_APP_MSAL_API_SCOPE = <bjjeire_api_audience>/access_as_user
+VITE_APP_MSAL_CLIENT_ID = <bjj_platform_spa_client_id>
+VITE_APP_MSAL_TENANT_ID = <bjj_platform_spa_msal_tenant_id>
+VITE_APP_MSAL_API_SCOPE = <bjj_platform_api_audience>/access_as_user
 ```
 
 Trigger a frontend redeploy so the new bundle is built with these values baked in.
@@ -292,4 +292,4 @@ Entra ID P2. Configure recurring reviews on:
 
 ### Tenant branding *(once, cosmetic)*
 
-Portal → Entra ID → **Company branding** → upload BjjEire logo + sign-in background.
+Portal → Entra ID → **Company branding** → upload the logo + sign-in background.

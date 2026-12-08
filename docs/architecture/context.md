@@ -7,11 +7,11 @@ application.
 
 | Repository | Owns |
 |---|---|
-| **bjjeire-terraform-azurerm-aks** (this repo) | Azure + Cloudflare + Entra ID infrastructure: cluster, network, identities, Key Vault, edge, GitHub OIDC |
-| [bjjeire-terraform-gitops-flux-bootstrap](https://github.com/ianoflynnautomation/bjjeire-terraform-gitops-flux-bootstrap) | Flux bootstrap; consumes workload-identity client IDs from this stack |
-| [bjjeire-gitops](https://github.com/ianoflynnautomation/bjjeire-gitops) | Everything inside the cluster: Flux, Istio, observability, app releases |
-| [bjjeire](https://github.com/ianoflynnautomation/bjjeire) | The application: API, SPA frontend, seeder |
-| [bjjeire-tests](https://github.com/ianoflynnautomation/bjjeire-tests) | Playwright / atest; OIDC client IDs and secrets are written here |
+| **bjj-platform-terraform-azurerm-aks** (this repo) | Azure + Cloudflare + Entra ID infrastructure: cluster, network, identities, Key Vault, edge, GitHub OIDC |
+| [bjjeire-terraform-gitops-bootstrap](https://github.com/ianoflynnautomation/bjjeire-terraform-gitops-bootstrap) | Flux bootstrap; consumes workload-identity client IDs from this stack |
+| [bjj-platform-gitops](https://github.com/ianoflynnautomation/bjj-platform-gitops) | Everything inside the cluster: Flux, Istio, observability, app releases |
+| [bjj-platform](https://github.com/ianoflynnautomation/bjj-platform) | The application: API, SPA frontend, seeder |
+| [bjj-platform-tests](https://github.com/ianoflynnautomation/bjj-platform-tests) | Playwright / atest; OIDC client IDs and secrets are written here |
 
 The handoff: Terraform provisions the cluster and identities → Flux is
 bootstrapped against the gitops repo → Flux reconciles workloads using the
@@ -61,7 +61,7 @@ flowchart LR
     Access -.->|Entra IdP| Entra[Entra ID]
     Entra -.->|MSAL / JWT| Apps
     GH[GitHub OIDC] -.->|UAMI| azure
-    GitOps[bjjeire-gitops] --> Flux
+    GitOps[bjj-platform-gitops] --> Flux
 
     classDef gitops fill:#D5E8D4,stroke:#82B366
     class Istio,Apps,Flux gitops

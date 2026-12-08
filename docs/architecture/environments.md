@@ -9,10 +9,10 @@ that possible. All three run in Sweden Central.
 
 | | Dev | Staging | Prod |
 |---|---|---|---|
-| Resource group | `rg-bjjeire-dev-sdc-01` | `rg-bjjeire-stg-sdc-01` | `rg-bjjeire-prod-sdc-01` |
-| Cluster | `aks-bjjeire-dev-sdc-01` | `aks-bjjeire-stg-sdc-01` | `aks-bjjeire-prod-sdc-01` |
+| Resource group | `rg-bjj-platform-dev-sdc-01` | `rg-bjj-platform-stg-sdc-01` | `rg-bjj-platform-prod-sdc-01` |
+| Cluster | `aks-bjj-platform-dev-sdc-01` | `aks-bjj-platform-stg-sdc-01` | `aks-bjj-platform-prod-sdc-01` |
 | Domain | `dev.bjjeire.com` | `staging.bjjeire.com` | `bjjeire.com` |
-| Key Vault | `kv-bjjeire-dev-sdc-01` | `kv-bjjeire-stg-sdc-01` | `kv-bjjeire-prod-sdc-01` |
+| Key Vault | `kv-bjjplatform-dev-sdc` | `kv-bjjplatform-stg-sdc` | `kv-bjjplatform-prod-sdc` |
 | VNet | `10.20.0.0/16` | `10.30.0.0/16` | `10.40.0.0/16` |
 | System pool | `D2pds_v5` · 2–2 | `D2pds_v5` · 1–3 | `D4pds_v5` · 2–3 |
 | Kubernetes | 1.34.7 | 1.34.7 | 1.34.7 |

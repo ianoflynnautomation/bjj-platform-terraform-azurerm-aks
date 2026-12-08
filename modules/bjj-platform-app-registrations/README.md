@@ -1,4 +1,4 @@
-# bjjeire-app-registrations
+# bjj-platform-app-registrations
 
 Project-specific composition over [`app-registration`](../app-registration/).
 Creates the three registrations that form the application's auth model and
@@ -54,7 +54,8 @@ See [identity.md](../../docs/architecture/identity.md#entra-id-application-regis
 | <a name="input_environment"></a> [environment](#input\_environment) | Environment suffix appended to app display names (e.g. "prod", "dev"). | `string` | n/a | yes |
 | <a name="input_microsoft_graph_resource_access"></a> [microsoft\_graph\_resource\_access](#input\_microsoft\_graph\_resource\_access) | Microsoft Graph application ID and delegated permission IDs. | <pre>object({<br/>    app_id = string<br/>    delegated_scopes = object({<br/>      user_read = string<br/>    })<br/>  })</pre> | n/a | yes |
 | <a name="input_name_prefixes"></a> [name\_prefixes](#input\_name\_prefixes) | Environment-agnostic display name prefixes for the API, SPA, and tests app registrations. | <pre>object({<br/>    api   = string<br/>    spa   = string<br/>    tests = string<br/>  })</pre> | n/a | yes |
-| <a name="input_api_audience_prefix"></a> [api\_audience\_prefix](#input\_api\_audience\_prefix) | Prefix used to build the API app's identifier\_uri (audience). Final value: <prefix><api\_display\_name>. | `string` | `"api://"` | no |
+| <a name="input_api_audience_name"></a> [api\_audience\_name](#input\_api\_audience\_name) | Name part of the API app's identifier\_uri (audience), independent of its display name. Final value: <api\_audience\_prefix><api\_audience\_name>-<environment>. Changing it changes the sign-in contract: every token audience and SPA scope follows it. | `string` | `"bjjeire-api"` | no |
+| <a name="input_api_audience_prefix"></a> [api\_audience\_prefix](#input\_api\_audience\_prefix) | Prefix used to build the API app's identifier\_uri (audience). Final value: <prefix><api\_audience\_name>-<environment>. | `string` | `"api://"` | no |
 | <a name="input_api_optional_claims"></a> [api\_optional\_claims](#input\_api\_optional\_claims) | Optional claims emitted by the API app registration. | <pre>object({<br/>    access_token = optional(list(string), [])<br/>    id_token     = optional(list(string), [])<br/>    saml2_token  = optional(list(string), [])<br/>  })</pre> | `{}` | no |
 | <a name="input_api_requested_access_token_version"></a> [api\_requested\_access\_token\_version](#input\_api\_requested\_access\_token\_version) | Access-token version requested on the API app registration. 2 = v2 tokens (JWT with the v2 issuer); 1 = legacy v1 tokens. | `number` | `2` | no |
 | <a name="input_group_membership_claims"></a> [group\_membership\_claims](#input\_group\_membership\_claims) | Group membership claims emitted by the API app registration. | `set(string)` | <pre>[<br/>  "SecurityGroup"<br/>]</pre> | no |

@@ -60,12 +60,12 @@ resource "azuread_user" "playwright_test" {
   account_enabled       = true
 }
 
-output "bjjeire_pw_test_user_upn" {
+output "bjj_platform_pw_test_user_upn" {
   description = "UPN of the Playwright test user. Use as PW_TEST_USER in tests config. Null when playwright_test_user_enabled = false."
   value       = try(azuread_user.playwright_test[0].user_principal_name, null)
 }
 
-output "bjjeire_pw_test_user_password" {
+output "bjj_platform_pw_test_user_password" {
   description = "Password of the Playwright test user. Use as PW_TEST_PASSWORD. Sensitive — also stored in KV as bjj-tests-pw-password."
   value       = try(random_password.playwright_test_user[0].result, null)
   sensitive   = true

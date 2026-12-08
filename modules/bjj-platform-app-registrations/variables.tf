@@ -1,7 +1,19 @@
 variable "api_audience_prefix" {
   type        = string
   default     = "api://"
-  description = "Prefix used to build the API app's identifier_uri (audience). Final value: <prefix><api_display_name>."
+  description = "Prefix used to build the API app's identifier_uri (audience). Final value: <prefix><api_audience_name>-<environment>."
+}
+
+variable "api_audience_name" {
+  type        = string
+  default     = "bjjeire-api"
+  description = "Name part of the API app's identifier_uri (audience), independent of its display name. Final value: <api_audience_prefix><api_audience_name>-<environment>. Changing it changes the sign-in contract: every token audience and SPA scope follows it."
+  nullable    = false
+
+  validation {
+    condition     = can(regex("^[a-z0-9][a-z0-9-]*$", var.api_audience_name))
+    error_message = "api_audience_name must be lowercase alphanumerics and hyphens."
+  }
 }
 
 variable "api_requested_access_token_version" {

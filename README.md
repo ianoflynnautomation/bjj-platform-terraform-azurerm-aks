@@ -1,13 +1,13 @@
-# BjjEire Platform Infrastructure
+# BJJ Platform Infrastructure
 
-[![terraform-pipeline](https://github.com/ianoflynnautomation/bjjeire-terraform-azurerm-aks/actions/workflows/terraform-pipeline.yml/badge.svg)](https://github.com/ianoflynnautomation/bjjeire-terraform-azurerm-aks/actions/workflows/terraform-pipeline.yml)
+[![terraform-pipeline](https://github.com/ianoflynnautomation/bjj-platform-terraform-azurerm-aks/actions/workflows/terraform-pipeline.yml/badge.svg)](https://github.com/ianoflynnautomation/bjj-platform-terraform-azurerm-aks/actions/workflows/terraform-pipeline.yml)
 ![Terraform](https://img.shields.io/badge/terraform-%E2%89%A5%201.14-844FBA?logo=terraform&logoColor=white)
 ![Azure](https://img.shields.io/badge/azurerm-4.x-0078D4?logo=microsoftazure&logoColor=white)
 ![Cloudflare](https://img.shields.io/badge/cloudflare-5.x-F38020?logo=cloudflare&logoColor=white)
 [![Renovate](https://img.shields.io/badge/renovate-enabled-1A1F6C?logo=renovate)](renovate.json)
 
 Terraform configuration that provisions the complete Azure + Cloudflare platform
-for [BjjEire](https://github.com/ianoflynnautomation/bjjeire) — an AKS cluster
+for [BJJ Platform](https://github.com/ianoflynnautomation/bjj-platform) — an AKS cluster
 with workload identity, edge security through Cloudflare Zero Trust, and
 everything Flux needs to take over from there.
 
@@ -30,11 +30,11 @@ to authenticate.
 
 | Repository | Owns |
 |---|---|
-| **bjjeire-terraform-azurerm-aks** (this repo) | Azure + Cloudflare + Entra ID infrastructure |
-| [bjjeire-terraform-gitops-flux-bootstrap](https://github.com/ianoflynnautomation/bjjeire-terraform-gitops-flux-bootstrap) | Flux bootstrap; consumes workload-identity client IDs from this stack |
-| [bjjeire-gitops](https://github.com/ianoflynnautomation/bjjeire-gitops) | Everything inside the cluster: Flux, Istio, observability, app releases |
-| [bjjeire](https://github.com/ianoflynnautomation/bjjeire) | The application: API, SPA frontend, seeder |
-| [bjjeire-tests](https://github.com/ianoflynnautomation/bjjeire-tests) | Playwright / atest; OIDC client IDs and secrets are written here |
+| **bjj-platform-terraform-azurerm-aks** (this repo) | Azure + Cloudflare + Entra ID infrastructure |
+| [bjjeire-terraform-gitops-bootstrap](https://github.com/ianoflynnautomation/bjjeire-terraform-gitops-bootstrap) | Flux bootstrap; consumes workload-identity client IDs from this stack |
+| [bjj-platform-gitops](https://github.com/ianoflynnautomation/bjj-platform-gitops) | Everything inside the cluster: Flux, Istio, observability, app releases |
+| [bjj-platform](https://github.com/ianoflynnautomation/bjj-platform) | The application: API, SPA frontend, seeder |
+| [bjj-platform-tests](https://github.com/ianoflynnautomation/bjj-platform-tests) | Playwright / atest; OIDC client IDs and secrets are written here |
 
 Terraform provisions the cluster and identities → Flux is bootstrapped against
 the gitops repo → Flux reconciles workloads using the workload identities and
@@ -59,7 +59,7 @@ bootstrap repo so `workload-identity-config` picks up the new client IDs —
 │   ├── cloudflare-zone/
 │   ├── entra-diagnostic-setting/
 │   ├── workload-identities/   # Composition wrapper over the AVM UAMI module
-│   └── bjjeire-app-registrations/  # Project-specific compositions (prefixed names)
+│   └── bjj-platform-app-registrations/ # Project-specific compositions (prefixed names)
 ├── environments/
 │   ├── dev/                   # backend.hcl + terraform.tfvars (+ example.tfvars)
 │   ├── staging/

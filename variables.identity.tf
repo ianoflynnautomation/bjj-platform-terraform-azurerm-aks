@@ -19,14 +19,14 @@ variable "external_secrets_identity_name_prefix" {
 
 variable "api_identity_name_prefix" {
   type        = string
-  default     = "uami-bjjeire-api-"
-  description = "Prefix for the bjjeire-api workload identity name."
+  default     = "uami-bjj-platform-api-"
+  description = "Prefix for the bjj-platform-api workload identity name."
 }
 
 variable "seeder_identity_name_prefix" {
   type        = string
-  default     = "uami-bjjeire-seeder-"
-  description = "Prefix for the bjjeire-seeder workload identity name."
+  default     = "uami-bjj-platform-seeder-"
+  description = "Prefix for the bjj-platform-seeder workload identity name."
 }
 
 variable "flux_identity_name_prefix" {
@@ -52,7 +52,7 @@ variable "gha_pr_env_enabled" {
   type        = bool
   default     = null
   nullable    = true
-  description = "Create the GitHub Actions PR-env UAMI, custom AKS namespace-admin role, and federated credentials (including pull_request). Null means enabled only when environment=dev — Flux preview and wait-ready CI target the dev cluster; staging/prod overlays omit bjj-eire-preview and Kyverno deny-ephemeral-envs rejects those namespaces. Cannot be true on prod."
+  description = "Create the GitHub Actions PR-env UAMI, custom AKS namespace-admin role, and federated credentials (including pull_request). Null means enabled only when environment=dev — Flux preview and wait-ready CI target the dev cluster; staging/prod overlays omit bjj-platform-preview and Kyverno deny-ephemeral-envs rejects those namespaces. Cannot be true on prod."
 
   validation {
     condition     = var.environment != "prod" || var.gha_pr_env_enabled != true
@@ -63,7 +63,7 @@ variable "gha_pr_env_enabled" {
 variable "tests_runner_identity_name_prefix" {
   type        = string
   default     = "uami-tests-runner-"
-  description = "Prefix for the UAMI bound to the ARC runner ServiceAccount. The runner pod that executes Playwright suites authenticates to Entra as this identity via Workload Identity Federation, so no client secret needs to live in CI. Granted Tests.Invoke on the bjjeire-api app registration."
+  description = "Prefix for the UAMI bound to the ARC runner ServiceAccount. The runner pod that executes Playwright suites authenticates to Entra as this identity via Workload Identity Federation, so no client secret needs to live in CI. Granted Tests.Invoke on the bjj-platform-api app registration."
   nullable    = false
 }
 
@@ -118,13 +118,13 @@ variable "github_environment_reviewer_logins" {
 
 variable "gha_pr_env_tests_repo" {
   type        = string
-  default     = "bjjeire-tests"
+  default     = "bjj-platform-tests"
   description = "Name of the GitHub repository that runs PR-env workflows. Combined with var.github_org to scope federated identity credential subjects."
 }
 
 variable "gha_pr_env_app_repo" {
   type        = string
-  default     = "bjjeire"
+  default     = "bjj-platform"
   description = "GitHub app repository whose Actions jobs call azure/login as gha_pr_env (PR Env Validation, ci-main acceptance-gate). Combined with var.github_org for federated identity subjects. Distinct from var.github_repo, which names this Terraform repository."
   nullable    = false
 }
@@ -139,7 +139,7 @@ variable "github_owner_id" {
 variable "gha_pr_env_app_repo_id" {
   type        = string
   default     = "1305574865"
-  description = "Numeric GitHub repository id for gha_pr_env_app_repo (bjjeire). Required because that repo uses GitHub's immutable OIDC subject format."
+  description = "Numeric GitHub repository id for gha_pr_env_app_repo (bjj-platform). Required because that repo uses GitHub's immutable OIDC subject format."
   nullable    = false
 }
 
@@ -203,21 +203,30 @@ variable "aks_pr_env_role_data_actions" {
     "Microsoft.ContainerService/managedClusters/apps/*",
     "Microsoft.ContainerService/managedClusters/networking.k8s.io/*",
     # Merge-to-main wait-ready does `kubectl apply` of a ResourceSetInputProvider
-    # (fluxcd.controlplane.io) in flux-system. Azure RBAC matches CRDs by API
-    # group — customresources/* is accepted as a data-action name but does NOT
-    # authorize fluxcd.controlplane.io / helm.toolkit.fluxcd.io / ESO / Istio /
-    # Gateway. Those groups must be listed. Do not use core/* (not a real
-    # Azure data-action prefix; pods/configmaps/secrets are top-level).
-    "Microsoft.ContainerService/managedClusters/fluxcd.controlplane.io/*",
-    "Microsoft.ContainerService/managedClusters/helm.toolkit.fluxcd.io/*",
-    "Microsoft.ContainerService/managedClusters/kustomize.toolkit.fluxcd.io/*",
-    "Microsoft.ContainerService/managedClusters/gateway.networking.k8s.io/*",
-    "Microsoft.ContainerService/managedClusters/external-secrets.io/*",
-    "Microsoft.ContainerService/managedClusters/security.istio.io/*",
-    "Microsoft.ContainerService/managedClusters/networking.istio.io/*",
+    # (fluxcd.controlplane.io) in flux-system, so this role has to cover CRDs.
+    #
+    # It must do that through customresources/* — the ONE CRD data action Azure
+    # exposes under managedClusters. Naming API groups here (fluxcd.controlplane.io,
+    # helm.toolkit.fluxcd.io, external-secrets.io, *.istio.io, gateway.networking.k8s.io)
+    # does not narrow the grant, it makes the role uncreatable:
+    #
+    #   InvalidDataActionOrNotDataAction: '<name>' does not match any of the
+    #   actions supported by the providers
+    #
+    # and because module.workload_identities consumes this role definition's id,
+    # that one failure takes down every workload identity, then the Key Vault
+    # role assignments and secrets that depend on their principal ids — which is
+    # how a bad string here leaves the Flux bootstrap with no UAMIs and a 403 on
+    # Key Vault. Those groups DO exist as data actions, but only under
+    # Microsoft.ContainerService/aiManagers, never managedClusters; verify any
+    # addition with `az provider operation show --namespace Microsoft.ContainerService`
+    # before committing it.
+    #
+    # Do not use core/* either (not a real Azure data-action prefix;
+    # pods/configmaps/secrets are top-level).
     "Microsoft.ContainerService/managedClusters/customresources/*",
   ]
-  description = "Azure RBAC for Kubernetes data actions for the PR-env identity. Sized to GitOps preview (sha-env kubectl apply of ResourceSetInputProvider + flux-preview ClusterRole) plus wait-ready reads. Flux/ESO/Istio/Gateway CRDs must be named by API group; customresources/* is not a substitute. Cluster-wide Azure Kubernetes Service RBAC Admin is intentionally not used."
+  description = "Azure RBAC for Kubernetes data actions for the PR-env identity. Sized to GitOps preview (sha-env kubectl apply of ResourceSetInputProvider + flux-preview ClusterRole) plus wait-ready reads. CRDs are covered by customresources/*, the only CRD data action Azure supports at managedClusters scope — per-API-group names are rejected by ARM. Cluster-wide Azure Kubernetes Service RBAC Admin is intentionally not used."
   nullable    = false
 }
 
@@ -344,7 +353,7 @@ variable "ghcr_pat" {
 
 variable "github_preview_pat" {
   type        = string
-  description = "Fine-grained GitHub PAT for the Flux ResourceSetInputProvider (Contents=read, Pull requests=read on ianoflynnautomation/BjjEire). Written to Key Vault as github-preview-pat and synced by the bjj-eire-preview ExternalSecret. Required on the dev cluster; leave empty on staging/prod. Pass via TF_VAR_github_preview_pat rather than embedding in tfvars."
+  description = "Fine-grained GitHub PAT for the Flux ResourceSetInputProvider (Contents=read, Pull requests=read on ianoflynnautomation/bjj-platform). Written to Key Vault as github-preview-pat and synced by the bjj-platform-preview ExternalSecret. Required on the dev cluster; leave empty on staging/prod. Pass via TF_VAR_github_preview_pat rather than embedding in tfvars."
   sensitive   = true
   nullable    = false
   default     = ""
@@ -387,7 +396,7 @@ variable "github_repo" {
 
 variable "app_registration_owner_object_ids" {
   type        = list(string)
-  description = "Entra ID object IDs of users or groups that own the BjjEire API and SPA app registrations. At least two owners is recommended."
+  description = "Entra ID object IDs of users or groups that own the BJJ Platform API and SPA app registrations. At least two owners is recommended."
   default     = []
   nullable    = false
 }
@@ -434,11 +443,11 @@ variable "app_registration_name_prefixes" {
     spa   = string
     tests = string
   })
-  description = "Environment-agnostic display name prefixes for the BjjEire Entra app registrations. The environment suffix is appended in app-registrations.tf."
+  description = "Environment-agnostic display name prefixes for the BJJ Platform Entra app registrations. The environment suffix is appended in app-registrations.tf."
   default = {
-    api   = "bjjeire-api"
-    spa   = "bjjeire-spa"
-    tests = "bjjeire-tests"
+    api   = "bjj-platform-api"
+    spa   = "bjj-platform-spa"
+    tests = "bjj-platform-tests"
   }
   nullable = false
 
@@ -452,6 +461,18 @@ variable "app_registration_name_prefixes" {
   }
 }
 
+variable "app_registration_api_audience_name" {
+  type        = string
+  default     = "bjjeire-api"
+  description = "Name part of the API app registration's identifier URI: api://<name>-<environment>. Kept as bjjeire-api when the display names moved to bjj-platform (bjj-platform spec 009, ADR-0028), because the identifier URI is every token's audience and the SPA's scope. Change it only with its own decision record."
+  nullable    = false
+
+  validation {
+    condition     = can(regex("^[a-z0-9][a-z0-9-]*$", var.app_registration_api_audience_name))
+    error_message = "app_registration_api_audience_name must be lowercase alphanumerics and hyphens."
+  }
+}
+
 variable "microsoft_graph_resource_access" {
   type = object({
     app_id = string
@@ -459,7 +480,7 @@ variable "microsoft_graph_resource_access" {
       user_read = string
     })
   })
-  description = "Microsoft Graph application ID and delegated permission IDs requested by BjjEire app registrations."
+  description = "Microsoft Graph application ID and delegated permission IDs requested by BJJ Platform app registrations."
   default = {
     app_id = "00000003-0000-0000-c000-000000000000"
     delegated_scopes = {
@@ -480,15 +501,15 @@ variable "api_oauth2_permission_scopes" {
     user_consent_description   = optional(string, null)
     user_consent_display_name  = optional(string, null)
   }))
-  description = "Delegated OAuth2 permission scopes exposed by the BjjEire API app registration. Scope IDs are stable Entra IDs and must not change after consent is granted."
+  description = "Delegated OAuth2 permission scopes exposed by the BJJ Platform API app registration. Scope IDs are stable Entra IDs and must not change after consent is granted."
   default = {
     access_as_user = {
       id                         = "5f1a3c8d-3a7d-4b8e-9c2f-1a1d2e3f4a5b"
       value                      = "access_as_user"
-      admin_consent_description  = "Allow the bjjeire SPA to call the bjjeire-api on behalf of the signed-in user."
-      admin_consent_display_name = "Access bjjeire-api as user"
-      user_consent_description   = "Access the bjjeire-api on your behalf."
-      user_consent_display_name  = "Access bjjeire-api"
+      admin_consent_description  = "Allow the bjj-platform SPA to call the bjj-platform-api on behalf of the signed-in user."
+      admin_consent_display_name = "Access bjj-platform-api as user"
+      user_consent_description   = "Access the bjj-platform-api on your behalf."
+      user_consent_display_name  = "Access bjj-platform-api"
     }
   }
   nullable = false
@@ -517,19 +538,19 @@ variable "api_app_roles" {
     allowed_member_types = optional(list(string), ["User"])
     enabled              = optional(bool, true)
   }))
-  description = "Application roles exposed by the BjjEire API app registration. Role IDs are stable Entra IDs and must not change after assignment. tests_invoke MUST be present — the tests SP role assignment binds against it explicitly."
+  description = "Application roles exposed by the BJJ Platform API app registration. Role IDs are stable Entra IDs and must not change after assignment. tests_invoke MUST be present — the tests SP role assignment binds against it explicitly."
   default = {
     admin = {
       id           = "b1d4e7a3-2c5b-4f6e-8d9a-3b4c5d6e7f80"
       value        = "Admin"
       display_name = "Admin"
-      description  = "Admin role for the bjjeire-api. Grants write access to gym, event, and competition data."
+      description  = "Admin role for the bjj-platform-api. Grants write access to gym, event, and competition data."
     }
     tests_invoke = {
       id                   = "c2e5f8b4-3d6c-4f7d-9e8b-4c5d6e7f8091"
       value                = "Tests.Invoke"
       display_name         = "Tests.Invoke"
-      description          = "Allows the bjjeire-tests app registration to call the API in CI and locally via the client-credentials flow. Granted only to the tests service principal."
+      description          = "Allows the bjj-platform-tests app registration to call the API in CI and locally via the client-credentials flow. Granted only to the tests service principal."
       allowed_member_types = ["Application"]
     }
   }
@@ -554,7 +575,7 @@ variable "api_optional_claims" {
     id_token     = optional(list(string), [])
     saml2_token  = optional(list(string), [])
   })
-  description = "Optional claims emitted by the BjjEire API app registration."
+  description = "Optional claims emitted by the BJJ Platform API app registration."
   default = {
     access_token = ["groups"]
     id_token     = ["groups"]
@@ -564,7 +585,7 @@ variable "api_optional_claims" {
 
 variable "app_registration_group_membership_claims" {
   type        = set(string)
-  description = "Group membership claims emitted by BjjEire app registrations."
+  description = "Group membership claims emitted by BJJ Platform app registrations."
   default     = ["SecurityGroup"]
   nullable    = false
 
@@ -579,7 +600,7 @@ variable "app_registration_group_membership_claims" {
 
 variable "spa_redirect_uris" {
   type        = list(string)
-  description = "SPA redirect URIs registered on the bjjeire-spa app registration. Include the prod origin and any preview/test origins. Do NOT include localhost in prod tfvars."
+  description = "SPA redirect URIs registered on the bjj-platform-spa app registration. Include the prod origin and any preview/test origins. Do NOT include localhost in prod tfvars."
   default     = ["https://bjjeire.com"]
   nullable    = false
 

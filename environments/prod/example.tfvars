@@ -52,6 +52,9 @@ kv_purge_protection_enabled                              = true
 kv_soft_delete_retention_days                            = 90
 vnet_name                                                = "vnet-acme-prod-weu-01"
 vnet_address_space                                       = ["10.40.0.0/16"]
+system_subnet_address_prefixes                           = ["10.40.0.0/20"]
+workload_subnet_address_prefixes                         = ["10.40.16.0/20"]
+private_endpoint_subnet_address_prefixes                 = ["10.40.32.0/24"]
 storage_images_account_name                              = "stacmeimagesweuprod01"
 storage_images_replication_type                          = "LRS"
 storage_images_cors_origins                              = ["https://example.com", "https://www.example.com"]
@@ -61,10 +64,15 @@ cloudflare_zone_name                                     = "example.com"
 cloudflare_manage_zone                                   = true
 enable_cloudflare_tunnel                                 = true
 cloudflare_team_name                                     = "REPLACE_WITH_CF_TEAM_NAME"
+# PE covers in-cluster External Secrets. Keep public_network_access enabled
+# (module default true) so GitHub-hosted terraform apply can still write
+# secrets — do not set kv_public_network_access_enabled = false. Put
+# operator/VPN/CI egress CIDRs in ip_rules; empty ip_rules with Deny
+# blocks laptop and GitHub-hosted apply.
 kv_network_acls = {
   bypass                     = "AzureServices"
-  default_action             = "Allow"
-  ip_rules                   = []
+  default_action             = "Deny"
+  ip_rules                   = ["203.0.113.0/24"] # replace with admin/VPN/CI CIDRs
   virtual_network_subnet_ids = []
 }
 kv_keys = {

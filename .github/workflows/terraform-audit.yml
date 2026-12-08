@@ -16,7 +16,7 @@ jobs:
     permissions:
       contents: read
       security-events: write
-    uses: ianoflynnautomation/bjjeire-ci-templates/.github/workflows/iac-scan.yml@v1
+    uses: ianoflynnautomation/bjj-platform-ci-templates/.github/workflows/iac-scan.yml@v1
     with:
       scan-path: "."
       severity: CRITICAL,HIGH

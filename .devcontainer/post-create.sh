@@ -54,13 +54,10 @@ if [[ -f .tflint.hcl ]]; then
 fi
 
 if [[ -f .pre-commit-config.yaml ]]; then
-  if [[ -f .git/hooks/pre-commit ]]; then
-    echo "==> pre-commit hook already installed (shared .git — must work on the host too)"
-  else
-    echo "==> pre-commit hook not installed. Enable it where you commit:"
-    echo "     host:      brew install pre-commit terraform-docs && pre-commit install"
-    echo "     container: pre-commit install"
-  fi
+  # The hook calls pre-commit, terraform, terraform-docs, and trivy from PATH.
+  # Those are installed in this container. Commits made here do not need Homebrew.
+  echo "==> pre-commit install"
+  pre-commit install || echo "   (pre-commit install skipped — not a git checkout?)"
 fi
 
 echo ""

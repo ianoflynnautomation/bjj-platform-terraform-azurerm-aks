@@ -96,7 +96,7 @@ variable "cloudflare_idp_support_groups" {
 
 variable "cloudflare_access_app_name_prefix" {
   type        = string
-  default     = "bjjeire-"
+  default     = "bjj-platform-"
   description = "Prefix for the Zero Trust Access application name. Final name: <prefix><environment>."
 }
 
@@ -161,7 +161,7 @@ variable "cloudflare_tests_service_token_enabled" {
 
 variable "cloudflare_tests_service_token_name_prefix" {
   type        = string
-  default     = "bjjeire-tests-"
+  default     = "bjj-platform-tests-"
   description = "Prefix for the Cloudflare Access service-token name. Final name: <prefix><environment>."
 }
 
@@ -179,7 +179,7 @@ variable "cloudflare_tests_service_token_policy_precedence" {
 
 variable "cloudflare_tunnel_name_prefix" {
   type        = string
-  default     = "bjjeire-"
+  default     = "bjj-platform-"
   description = "Prefix for the cloudflared tunnel name. Final name: <prefix><environment>."
 }
 

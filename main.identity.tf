@@ -3,45 +3,45 @@ locals {
   workload_identity_audience = ["api://AzureADTokenExchange"]
   github_oidc_issuer         = "https://token.actions.githubusercontent.com"
 
-  fic_name_external_secrets          = "fic-external-secrets"
-  fic_name_bjjeire_api               = "fic-bjjeire-api"
-  fic_name_bjjeire_seeder            = "fic-bjjeire-seeder"
-  fic_name_flux_source               = "fic-flux-source-controller"
-  fic_name_flux_kustomize            = "fic-flux-kustomize-controller"
-  fic_name_flux_helm                 = "fic-flux-helm-controller"
-  fic_name_flux_image_reflector      = "fic-flux-image-reflector"
-  fic_name_flux_image_automation     = "fic-flux-image-automation"
-  fic_name_flux_notification         = "fic-flux-notification-controller"
-  fic_name_gha_prenv_pull_request    = "fic-gha-prenv-pull-request"
-  fic_name_gha_prenv_main            = "fic-gha-prenv-main"
-  fic_name_gha_prenv_bjjeire_pr      = "fic-gha-prenv-bjjeire-pull-request"
-  fic_name_gha_prenv_bjjeire_main    = "fic-gha-prenv-bjjeire-main"
-  fic_name_tests_runner              = "fic-tests-runner"
-  fic_name_gha_atest_history_main    = "fic-gha-atest-history-main"
-  fic_name_gha_atest_history_app     = "fic-gha-atest-history-app-main"
-  fic_name_gha_terraform_environment = "fic-gha-terraform-environment"
-  fic_name_gha_terraform_main        = "fic-gha-terraform-main"
-  fic_subject_external_secrets       = "system:serviceaccount:external-secrets:external-secrets"
-  fic_subject_bjjeire_api            = "system:serviceaccount:bjjeire:bjjeire-api"
-  fic_subject_bjjeire_seeder         = "system:serviceaccount:bjjeire:bjjeire-seeder"
-  fic_subject_tests_runner           = "system:serviceaccount:actions-runner-system:gha-runner-scale-set"
-  fic_subject_flux_source            = "system:serviceaccount:flux-system:source-controller"
-  fic_subject_flux_kustomize         = "system:serviceaccount:flux-system:kustomize-controller"
-  fic_subject_flux_helm              = "system:serviceaccount:flux-system:helm-controller"
-  fic_subject_flux_image_reflector   = "system:serviceaccount:flux-system:image-reflector-controller"
-  fic_subject_flux_image_automation  = "system:serviceaccount:flux-system:image-automation-controller"
-  fic_subject_flux_notification      = "system:serviceaccount:flux-system:notification-controller"
+  fic_name_external_secrets            = "fic-external-secrets"
+  fic_name_bjj_platform_api            = "fic-bjj-platform-api"
+  fic_name_bjj_platform_seeder         = "fic-bjj-platform-seeder"
+  fic_name_flux_source                 = "fic-flux-source-controller"
+  fic_name_flux_kustomize              = "fic-flux-kustomize-controller"
+  fic_name_flux_helm                   = "fic-flux-helm-controller"
+  fic_name_flux_image_reflector        = "fic-flux-image-reflector"
+  fic_name_flux_image_automation       = "fic-flux-image-automation"
+  fic_name_flux_notification           = "fic-flux-notification-controller"
+  fic_name_gha_prenv_pull_request      = "fic-gha-prenv-pull-request"
+  fic_name_gha_prenv_main              = "fic-gha-prenv-main"
+  fic_name_gha_prenv_bjj_platform_pr   = "fic-gha-prenv-bjj-platform-pull-request"
+  fic_name_gha_prenv_bjj_platform_main = "fic-gha-prenv-bjj-platform-main"
+  fic_name_tests_runner                = "fic-tests-runner"
+  fic_name_gha_atest_history_main      = "fic-gha-atest-history-main"
+  fic_name_gha_atest_history_app       = "fic-gha-atest-history-app-main"
+  fic_name_gha_terraform_environment   = "fic-gha-terraform-environment"
+  fic_name_gha_terraform_main          = "fic-gha-terraform-main"
+  fic_subject_external_secrets         = "system:serviceaccount:external-secrets:external-secrets"
+  fic_subject_bjj_platform_api         = "system:serviceaccount:bjj-platform-app:bjj-platform-api"
+  fic_subject_bjj_platform_seeder      = "system:serviceaccount:bjj-platform-app:bjj-platform-seeder"
+  fic_subject_tests_runner             = "system:serviceaccount:actions-runner-system:gha-runner-scale-set"
+  fic_subject_flux_source              = "system:serviceaccount:flux-system:source-controller"
+  fic_subject_flux_kustomize           = "system:serviceaccount:flux-system:kustomize-controller"
+  fic_subject_flux_helm                = "system:serviceaccount:flux-system:helm-controller"
+  fic_subject_flux_image_reflector     = "system:serviceaccount:flux-system:image-reflector-controller"
+  fic_subject_flux_image_automation    = "system:serviceaccount:flux-system:image-automation-controller"
+  fic_subject_flux_notification        = "system:serviceaccount:flux-system:notification-controller"
 
-  fic_subject_gha_prenv_tests_pr     = "repo:${var.github_org}/${var.gha_pr_env_tests_repo}:pull_request"
-  fic_subject_gha_prenv_tests_main   = "repo:${var.github_org}/${var.gha_pr_env_tests_repo}:ref:refs/heads/${var.gha_pr_env_main_branch}"
-  fic_subject_gha_prenv_bjjeire_pr   = "repo:${var.github_org}@${var.github_owner_id}/${var.gha_pr_env_app_repo}@${var.gha_pr_env_app_repo_id}:pull_request"
-  fic_subject_gha_prenv_bjjeire_main = "repo:${var.github_org}@${var.github_owner_id}/${var.gha_pr_env_app_repo}@${var.gha_pr_env_app_repo_id}:ref:refs/heads/${var.gha_pr_env_main_branch}"
+  fic_subject_gha_prenv_tests_pr          = "repo:${var.github_org}/${var.gha_pr_env_tests_repo}:pull_request"
+  fic_subject_gha_prenv_tests_main        = "repo:${var.github_org}/${var.gha_pr_env_tests_repo}:ref:refs/heads/${var.gha_pr_env_main_branch}"
+  fic_subject_gha_prenv_bjj_platform_pr   = "repo:${var.github_org}@${var.github_owner_id}/${var.gha_pr_env_app_repo}@${var.gha_pr_env_app_repo_id}:pull_request"
+  fic_subject_gha_prenv_bjj_platform_main = "repo:${var.github_org}@${var.github_owner_id}/${var.gha_pr_env_app_repo}@${var.gha_pr_env_app_repo_id}:ref:refs/heads/${var.gha_pr_env_main_branch}"
 
   rk_aks_cluster_user           = "aks_cluster_user"
   rk_aks_pr_env_namespace_admin = "aks_pr_env_namespace_admin"
 
   # Preview CI (wait-ready, SHA-env apply) and the Flux ResourceSet factory are
-  # a dev-cluster capability. Staging/prod overlays omit bjj-eire-preview and
+  # a dev-cluster capability. Staging/prod overlays omit bjj-platform-preview and
   # Kyverno deny-ephemeral-envs rejects those namespaces.
   gha_pr_env_enabled = coalesce(var.gha_pr_env_enabled, var.environment == "dev")
 
@@ -117,11 +117,11 @@ module "workload_identities" {
     api = {
       name = "${var.api_identity_name_prefix}${var.environment}-${var.location_short_name}"
       federated_identity_credentials = {
-        bjjeire_api = {
+        bjj_platform_api = {
           audience = local.workload_identity_audience
           issuer   = module.aks.oidc_issuer_profile_issuer_url
-          name     = local.fic_name_bjjeire_api
-          subject  = local.fic_subject_bjjeire_api
+          name     = local.fic_name_bjj_platform_api
+          subject  = local.fic_subject_bjj_platform_api
         }
       }
     }
@@ -129,11 +129,11 @@ module "workload_identities" {
     seeder = {
       name = "${var.seeder_identity_name_prefix}${var.environment}-${var.location_short_name}"
       federated_identity_credentials = {
-        bjjeire_seeder = {
+        bjj_platform_seeder = {
           audience = local.workload_identity_audience
           issuer   = module.aks.oidc_issuer_profile_issuer_url
-          name     = local.fic_name_bjjeire_seeder
-          subject  = local.fic_subject_bjjeire_seeder
+          name     = local.fic_name_bjj_platform_seeder
+          subject  = local.fic_subject_bjj_platform_seeder
         }
       }
     }
@@ -184,7 +184,7 @@ module "workload_identities" {
     # executes Playwright suites in the cluster reaches Entra as THIS identity
     # via Workload Identity, so no client secret is needed in CI.
     # The matching azuread_app_role_assignment below grants Tests.Invoke on
-    # the bjjeire-api SP — same role the bjjeire-tests SP holds, granted to a
+    # the bjj-platform-api SP — same role the bjj-platform-tests SP holds, granted to a
     # separate runtime identity.
     tests_runner = {
       name = "${var.tests_runner_identity_name_prefix}${var.environment}-${var.location_short_name}"
@@ -250,17 +250,17 @@ module "workload_identities" {
             name     = local.fic_name_gha_prenv_main
             subject  = local.fic_subject_gha_prenv_tests_main
           }
-          bjjeire_pull_request = {
+          bjj_platform_pull_request = {
             audience = local.workload_identity_audience
             issuer   = local.github_oidc_issuer
-            name     = local.fic_name_gha_prenv_bjjeire_pr
-            subject  = local.fic_subject_gha_prenv_bjjeire_pr
+            name     = local.fic_name_gha_prenv_bjj_platform_pr
+            subject  = local.fic_subject_gha_prenv_bjj_platform_pr
           }
-          bjjeire_main = {
+          bjj_platform_main = {
             audience = local.workload_identity_audience
             issuer   = local.github_oidc_issuer
-            name     = local.fic_name_gha_prenv_bjjeire_main
-            subject  = local.fic_subject_gha_prenv_bjjeire_main
+            name     = local.fic_name_gha_prenv_bjj_platform_main
+            subject  = local.fic_subject_gha_prenv_bjj_platform_main
           }
         }
         role_assignments = {
@@ -281,8 +281,8 @@ module "workload_identities" {
         # TWO credentials, because two repositories run the analyze job and a
         # federated credential trusts exactly one subject.
         #
-        # This was a real gap: the identity trusted bjjeire-tests alone, while
-        # the job was wired into bjjeire's ci-main. The token exchange would
+        # This was a real gap: the identity trusted the tests repo alone, while
+        # the job was wired into the app repo's ci-main. The token exchange would
         # have failed with AADSTS70021 (no matching federated identity record)
         # and history would simply never have been written — a failure that
         # surfaces as flake verdicts reading "insufficient data" forever, which
@@ -292,21 +292,21 @@ module "workload_identities" {
         # who may WRITE the flake baseline, which is the one thing the split
         # with gha_pr_env exists to prevent.
         federated_identity_credentials = {
-          # bjjeire-tests, plain subject format.
+          # bjj-platform-tests, plain subject format.
           main = {
             audience = local.workload_identity_audience
             issuer   = local.github_oidc_issuer
             name     = local.fic_name_gha_atest_history_main
             subject  = local.fic_subject_gha_prenv_tests_main
           }
-          # bjjeire (the app repo), which has GitHub's IMMUTABLE subject format
+          # bjj-platform (the app repo), which has GitHub's IMMUTABLE subject format
           # enabled — hence org@owner_id/repo@repo_id rather than org/repo.
           # Reusing the local that gha_pr_env already proves works there.
           app_main = {
             audience = local.workload_identity_audience
             issuer   = local.github_oidc_issuer
             name     = local.fic_name_gha_atest_history_app
-            subject  = local.fic_subject_gha_prenv_bjjeire_main
+            subject  = local.fic_subject_gha_prenv_bjj_platform_main
           }
         }
       }
@@ -316,16 +316,16 @@ module "workload_identities" {
 resource "azuread_app_role_assignment" "tests_runner_invoke" {
   app_role_id         = var.api_app_roles.tests_invoke.id
   principal_object_id = module.workload_identities.principal_ids["tests_runner"]
-  resource_object_id  = module.bjjeire_app_registrations.api_service_principal_object_id
+  resource_object_id  = module.bjj_platform_app_registrations.api_service_principal_object_id
 }
 
-output "bjjeire_api_identity_client_id" {
-  description = "Client ID of the bjjeire-api workload identity. Used by the api ServiceAccount annotation."
+output "bjj_platform_api_identity_client_id" {
+  description = "Client ID of the bjj-platform-api workload identity. Used by the api ServiceAccount annotation."
   value       = module.workload_identities.client_ids["api"]
 }
 
-output "bjjeire_seeder_identity_client_id" {
-  description = "Client ID of the bjjeire-seeder workload identity. Used by the seeder Job ServiceAccount annotation."
+output "bjj_platform_seeder_identity_client_id" {
+  description = "Client ID of the bjj-platform-seeder workload identity. Used by the seeder Job ServiceAccount annotation."
   value       = module.workload_identities.client_ids["seeder"]
 }
 
@@ -335,7 +335,7 @@ output "gha_pr_env_identity_client_id" {
 }
 
 output "atest_history_identity_client_id" {
-  description = "Client ID of the atest history writer identity. Set as the ATEST_HISTORY_CLIENT_ID repository variable in bjjeire-tests; the analyze job uses it for `azure/login` only on refs/heads/main. Distinct from gha_pr_env_identity_client_id, which is read-only on the history account."
+  description = "Client ID of the atest history writer identity. Set as the ATEST_HISTORY_CLIENT_ID repository variable in bjj-platform-tests; the analyze job uses it for `azure/login` only on refs/heads/main. Distinct from gha_pr_env_identity_client_id, which is read-only on the history account."
   value       = try(module.workload_identities.client_ids["gha_atest_history"], null)
 }
 

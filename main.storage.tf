@@ -45,7 +45,7 @@ module "storage_images" {
 # ------------------------------------------------------------------------------
 # Public image serving via Blob (currently disabled)
 #
-# Images are shipped inside the frontend container instead (BjjEire repo:
+# Images are shipped inside the frontend container instead (bjj-platform repo:
 # src/bjjeire-app/Dockerfile copies tools/images/processed to /srv/images and
 # Caddy serves them with immutable cache headers; Cloudflare caches at the edge).
 #

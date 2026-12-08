@@ -1,6 +1,6 @@
 # Architecture
 
-How the BjjEire platform is put together. Each page covers one view; start with
+How the BJJ Platform is put together. Each page covers one view; start with
 [context](context.md) if you are new, or [identity](identity.md) if something
 is failing to authenticate.
 

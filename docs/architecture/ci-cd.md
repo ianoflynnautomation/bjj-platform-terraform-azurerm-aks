@@ -17,7 +17,7 @@ outputs of this stack.
 | [`renovate.yaml`](../../.github/workflows/renovate.yaml) | schedule | Self-hosted Renovate |
 
 `quality` and `iac-scan` come from
-[`bjjeire-ci-templates`](https://github.com/ianoflynnautomation/bjjeire-ci-templates)
+[`bjj-platform-ci-templates`](https://github.com/ianoflynnautomation/bjj-platform-ci-templates)
 as reusable workflows (`workflow_call`), so the linting and scanning contract is
 shared across repositories rather than copy-pasted.
 

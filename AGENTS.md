@@ -1,6 +1,6 @@
-# Agent guide — bjjeire-terraform-azurerm-aks
+# Agent guide — bjj-platform-terraform-azurerm-aks
 
-Terraform for the BjjEire platform: one root module, three environments
+Terraform for the BJJ Platform: one root module, three environments
 (`dev` / `staging` / `prod`), applied against Azure + Cloudflare + Entra ID +
 GitHub. Everything inside the cluster belongs to a different repo — see
 [docs/architecture/context.md](docs/architecture/context.md).
@@ -38,7 +38,7 @@ concern: `main.<concern>.tf` and `variables.<concern>.tf` (`main.aks.tf`,
 
 **Modules:** singular names (`modules/app-registration/`) are generic
 primitives; plural, project-prefixed names
-(`modules/bjjeire-app-registrations/`) are compositions specific to this
+(`modules/bjj-platform-app-registrations/`) are compositions specific to this
 platform. Each module has `main.tf`, `variables.tf`, `outputs.tf`,
 `terraform.tf`, and a generated `README.md`.
 
@@ -99,9 +99,9 @@ tests/                 native terraform test (plan-only, mocked providers)
 
 ## Related repositories
 
-`bjjeire-terraform-gitops-flux-bootstrap` (Flux bootstrap, consumes this
-stack's client IDs) · `bjjeire-gitops` (everything in-cluster) · `bjjeire`
-(API, SPA, seeder) · `bjjeire-tests` (Playwright / atest).
+`bjjeire-terraform-gitops-bootstrap` (Flux bootstrap, consumes this
+stack's client IDs) · `bjj-platform-gitops` (everything in-cluster) · `bjj-platform`
+(API, SPA, seeder) · `bjj-platform-tests` (Playwright / atest).
 
 A change here that renames or recreates an identity usually needs a matching
 change in the bootstrap repo. See

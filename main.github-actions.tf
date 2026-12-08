@@ -20,9 +20,9 @@ locals {
       AZURE_CLIENT_ID           = try(module.workload_identities.client_ids["gha_pr_env"], "")
       AZURE_TENANT_ID           = data.azurerm_client_config.current.tenant_id
       AZURE_SUBSCRIPTION_ID     = var.subscription_id
-      AZURE_TESTS_CLIENT_ID     = module.bjjeire_app_registrations.tests_client_id
-      AZURE_TESTS_CLIENT_SECRET = module.bjjeire_app_registrations.tests_client_secret
-      AZURE_API_SCOPE           = "${module.bjjeire_app_registrations.api_audience}/.default"
+      AZURE_TESTS_CLIENT_ID     = module.bjj_platform_app_registrations.tests_client_id
+      AZURE_TESTS_CLIENT_SECRET = module.bjj_platform_app_registrations.tests_client_secret
+      AZURE_API_SCOPE           = "${module.bjj_platform_app_registrations.api_audience}/.default"
       AZURE_AUTHORITY           = "https://login.microsoftonline.com/${data.azurerm_client_config.current.tenant_id}"
     },
     local.github_oidc_cf_access_enabled ? {
@@ -34,9 +34,9 @@ locals {
       PW_TEST_PASSWORD = one(random_password.playwright_test_user[*].result)
     } : {},
     {
-      VITE_APP_MSAL_CLIENT_ID = module.bjjeire_app_registrations.spa_client_id
+      VITE_APP_MSAL_CLIENT_ID = module.bjj_platform_app_registrations.spa_client_id
       VITE_APP_MSAL_AUTHORITY = "https://login.microsoftonline.com/${data.azurerm_client_config.current.tenant_id}"
-      VITE_APP_MSAL_API_SCOPE = "${module.bjjeire_app_registrations.api_audience}/${var.api_oauth2_permission_scopes.access_as_user.value}"
+      VITE_APP_MSAL_API_SCOPE = "${module.bjj_platform_app_registrations.api_audience}/${var.api_oauth2_permission_scopes.access_as_user.value}"
     },
   ) : {}
 
@@ -132,14 +132,14 @@ resource "github_actions_variable" "aks" {
 
 # atest flake-history wiring, published to BOTH OIDC repos.
 #
-# The analyze job is wired into bjjeire's ci-main.yml, not bjjeire-tests, so
+# The analyze job is wired into bjj-platform's ci-main.yml, not bjj-platform-tests, so
 # publishing to the tests repo alone leaves `history-account` empty where the
 # job actually runs. That does not fail: the workflow treats unset as "score
 # this run against a throwaway local sqlite", so the analysis keeps reporting
 # and every verdict reads "insufficient data" forever — indistinguishable from
 # a new store still filling its window. It is the same trap main.identity.tf
-# documents closing for the federated credential (which trusted bjjeire-tests
-# while the job ran in bjjeire); closing it there and not here only moves where
+# documents closing for the federated credential (which trusted bjj-platform-tests
+# while the job ran in bjj-platform); closing it there and not here only moves where
 # the wiring breaks.
 #
 # `github_oidc_repos` is already empty when github_manage_actions_oidc is off,

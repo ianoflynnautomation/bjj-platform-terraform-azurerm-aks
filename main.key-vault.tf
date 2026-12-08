@@ -101,6 +101,30 @@ locals {
       name         = "bjj-mongodb-root-password"
       content_type = "text/plain"
     }
+
+    # Tournament registration. Placeholder values until the external tenant
+    # and the Stripe account exist; see variables.tournament.tf.
+    bjj_api_competitor_tenant_id = {
+      name         = "bjj-api-competitor-tenant-id"
+      content_type = "text/plain"
+    }
+    bjj_api_competitor_audience = {
+      name         = "bjj-api-competitor-audience"
+      content_type = "text/plain"
+    }
+    bjj_api_stripe_secret_key = {
+      name         = "bjj-api-stripe-secret-key"
+      content_type = "text/plain"
+    }
+    bjj_api_stripe_webhook_secret = {
+      name         = "bjj-api-stripe-webhook-secret"
+      content_type = "text/plain"
+    }
+    # BJJ Éire merch: the shop's own webhook endpoint (bjj-platform ADR-0016).
+    bjj_api_stripe_shop_webhook_secret = {
+      name         = "bjj-api-stripe-shop-webhook-secret"
+      content_type = "text/plain"
+    }
   }
 
   kv_secret_values = {
@@ -120,13 +144,13 @@ locals {
     oauth2_proxy_cookie_secret = base64encode(random_password.oauth2_cookie_secret.result)
     oauth2_proxy_client_secret = azuread_application_password.oauth2_proxy.value
     bjj_api_azuread_tenant_id  = data.azurerm_client_config.current.tenant_id
-    bjj_api_azuread_client_id  = module.bjjeire_app_registrations.api_client_id
-    bjj_api_azuread_audience   = module.bjjeire_app_registrations.api_audience
+    bjj_api_azuread_client_id  = module.bjj_platform_app_registrations.api_client_id
+    bjj_api_azuread_audience   = module.bjj_platform_app_registrations.api_audience
     # Empty-string fallbacks keep the secret schema stable when the tests app
     # registration / CF service token are toggled off. CI jobs that pull these
     # must treat empty values as "auth disabled in this environment".
-    bjj_tests_azuread_client_id     = module.bjjeire_app_registrations.tests_client_id
-    bjj_tests_azuread_client_secret = module.bjjeire_app_registrations.tests_client_secret
+    bjj_tests_azuread_client_id     = module.bjj_platform_app_registrations.tests_client_id
+    bjj_tests_azuread_client_secret = module.bjj_platform_app_registrations.tests_client_secret
     bjj_tests_cf_access_client_id = (
       module.cloudflare_access_idp.tests_service_token_client_id != null
       ? module.cloudflare_access_idp.tests_service_token_client_id
@@ -152,6 +176,12 @@ locals {
     github_preview_pat           = var.github_preview_pat
     flux_preview_webhook_token   = random_password.flux_preview_webhook_token.result
     bjj_mongodb_root_password    = random_password.bjj_mongodb_root_password.result
+
+    bjj_api_competitor_tenant_id       = var.competitor_tenant_id
+    bjj_api_competitor_audience        = var.competitor_api_audience
+    bjj_api_stripe_secret_key          = var.stripe_secret_key
+    bjj_api_stripe_webhook_secret      = var.stripe_webhook_secret
+    bjj_api_stripe_shop_webhook_secret = var.stripe_shop_webhook_secret
   }
 
   kv_role_assignments = {

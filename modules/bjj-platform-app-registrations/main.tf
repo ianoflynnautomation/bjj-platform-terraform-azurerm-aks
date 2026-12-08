@@ -2,7 +2,9 @@ locals {
   api_display_name   = "${var.name_prefixes.api}-${var.environment}"
   spa_display_name   = "${var.name_prefixes.spa}-${var.environment}"
   tests_display_name = "${var.name_prefixes.tests}-${var.environment}"
-  api_audience       = "${var.api_audience_prefix}${local.api_display_name}"
+  # Built from its own name, not the display name: a display-name rename must
+  # never change the identifier URI that every token's audience names.
+  api_audience = "${var.api_audience_prefix}${var.api_audience_name}-${var.environment}"
 
   # Entra required_resource_access types — fixed by the Graph permission API.
   resource_access_type_scope = "Scope"

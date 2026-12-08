@@ -1,0 +1,49 @@
+---
+# Drop this in your repo at .github/workflows/aks-power.yaml to auto-stop
+# staging overnight. Saves ~70-90% of staging compute cost on idle nights.
+# Manual triggers via workflow_dispatch for ad-hoc start/stop.
+#
+# Prereqs: GitHub OIDC federated credentials on the Azure subscription so
+# this workflow can assume an identity without secrets.
+name: AKS Power
+on:
+  schedule:
+    - cron: "0 22 * * 1-5"  # 22:00 UTC weekday → stop staging
+    - cron: "0 7 * * 1-5"   # 07:00 UTC weekday → start staging
+  workflow_dispatch:
+    inputs:
+      action:
+        type: choice
+        options: [start, stop, status]
+        required: true
+      env:
+        type: choice
+        options: [dev, staging, prod]
+        default: staging
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  power:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Resolve action
+        id: act
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            case "${{ github.event.schedule }}" in
+              "0 22 * * 1-5") echo "action=stop"  >> "$GITHUB_OUTPUT"; echo "env=staging" >> "$GITHUB_OUTPUT" ;;
+              "0 7 * * 1-5")  echo "action=start" >> "$GITHUB_OUTPUT"; echo "env=staging" >> "$GITHUB_OUTPUT" ;;
+            esac
+          else
+            echo "action=${{ inputs.action }}" >> "$GITHUB_OUTPUT"
+            echo "env=${{ inputs.env }}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Power ${{ steps.act.outputs.action }} ${{ steps.act.outputs.env }}
+        run: ./scripts/aks-power.sh ${{ steps.act.outputs.action }} ${{ steps.act.outputs.env }}

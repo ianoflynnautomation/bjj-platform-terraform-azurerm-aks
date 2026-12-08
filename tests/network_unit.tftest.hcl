@@ -147,7 +147,7 @@ override_module {
 }
 
 override_module {
-  target = module.bjjeire_app_registrations
+  target = module.bjj_platform_app_registrations
   outputs = {
     api_client_id                   = "cccccccc-0000-0000-0000-000000000001"
     spa_client_id                   = "cccccccc-0000-0000-0000-000000000002"

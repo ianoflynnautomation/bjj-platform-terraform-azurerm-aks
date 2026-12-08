@@ -28,7 +28,7 @@ both tools.
 | Dashed purple edge | OIDC, workload identity, Azure RBAC |
 | Dotted grey edge | Node egress via the NAT Gateway |
 | Dashed black edge | GitOps / CI control plane |
-| Green dashed box | In-cluster, owned by `bjjeire-gitops` — not provisioned by this stack |
+| Green dashed box | In-cluster, owned by `bjj-platform-gitops` — not provisioned by this stack |
 
 ## Scope
 

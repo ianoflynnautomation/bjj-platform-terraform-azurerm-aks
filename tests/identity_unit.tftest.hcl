@@ -147,7 +147,7 @@ override_module {
 }
 
 override_module {
-  target = module.bjjeire_app_registrations
+  target = module.bjj_platform_app_registrations
   outputs = {
     api_client_id                   = "cccccccc-0000-0000-0000-000000000001"
     spa_client_id                   = "cccccccc-0000-0000-0000-000000000002"
@@ -363,7 +363,7 @@ run "dev_defaults_enable_pr_env_and_github_oidc" {
   }
 
   assert {
-    condition     = local.github_oidc_repos == toset(["bjjeire", "bjjeire-tests"])
+    condition     = local.github_oidc_repos == toset(["bjj-platform", "bjj-platform-tests"])
     error_message = "OIDC secrets must be written to both the app and tests repos."
   }
 
@@ -415,17 +415,17 @@ run "federated_credential_subjects_use_immutable_format_for_app_repo" {
   }
 
   assert {
-    condition     = local.fic_subject_gha_prenv_tests_pr == "repo:example-org/bjjeire-tests:pull_request"
-    error_message = "Tests-repo PR subject must use the name-only GitHub OIDC format."
+    condition     = local.fic_subject_gha_prenv_tests_pr == "repo:example-org/bjj-platform-tests:pull_request"
+    error_message = "Tests-repo PR subject must use the name-only GitHub OIDC format and the renamed bjj-platform-tests repo (spec 009 R4.2)."
   }
 
   assert {
-    condition     = local.fic_subject_gha_prenv_tests_main == "repo:example-org/bjjeire-tests:ref:refs/heads/main"
+    condition     = local.fic_subject_gha_prenv_tests_main == "repo:example-org/bjj-platform-tests:ref:refs/heads/main"
     error_message = "Tests-repo main subject must pin refs/heads/main."
   }
 
   assert {
-    condition     = local.fic_subject_gha_prenv_bjjeire_pr == "repo:example-org@68143624/bjjeire@1305574865:pull_request"
+    condition     = local.fic_subject_gha_prenv_bjj_platform_pr == "repo:example-org@68143624/bjj-platform@1305574865:pull_request"
     error_message = "App-repo PR subject must use GitHub's immutable org@id/repo@id format."
   }
 
@@ -447,6 +447,46 @@ run "federated_credential_subjects_use_immutable_format_for_app_repo" {
   assert {
     condition     = local.fic_subject_gha_terraform_environment == "repo:example-org/example-terraform:environment:staging"
     error_message = "Terraform CI environment subject must include environment:<env>."
+  }
+}
+
+# Covers: #9187 (bjj-platform spec 009, ADR-0028). The API and seeder run as
+# ServiceAccounts bjj-platform-{api,seeder} in namespace bjj-platform-app; the
+# subject must name both exactly or the token exchange fails (research R4.1:
+# the old subject said namespace `bjjeire` while gitops deployed `bjjeire-app`).
+run "workload_identity_subjects_name_the_platform_namespace" {
+  command = plan
+
+  variables {
+    environment        = "dev"
+    github_preview_pat = "test-preview-pat"
+  }
+
+  assert {
+    condition     = local.fic_subject_bjj_platform_api == "system:serviceaccount:bjj-platform-app:bjj-platform-api"
+    error_message = "API FIC subject must be the bjj-platform-api ServiceAccount in bjj-platform-app."
+  }
+
+  assert {
+    condition     = local.fic_subject_bjj_platform_seeder == "system:serviceaccount:bjj-platform-app:bjj-platform-seeder"
+    error_message = "Seeder FIC subject must be the bjj-platform-seeder ServiceAccount in bjj-platform-app."
+  }
+
+  assert {
+    condition = alltrue([
+      for name in [
+        local.fic_name_bjj_platform_api,
+        local.fic_name_bjj_platform_seeder,
+        local.fic_name_gha_prenv_bjj_platform_pr,
+        local.fic_name_gha_prenv_bjj_platform_main,
+      ] : startswith(name, "fic-bjj-platform-") || startswith(name, "fic-gha-prenv-bjj-platform-")
+    ])
+    error_message = "Platform federated credential names must carry bjj-platform, not bjjeire."
+  }
+
+  assert {
+    condition     = local.fic_subject_gha_prenv_tests_main == "repo:example-org/bjj-platform-tests:ref:refs/heads/main"
+    error_message = "The tests-repo subject must name the renamed bjj-platform-tests repo by default (research R4.2)."
   }
 }
 
@@ -490,7 +530,7 @@ run "cloudflare_tests_token_name_includes_environment_when_enabled" {
   }
 
   assert {
-    condition     = local.cloudflare_tests_service_token_name == "bjjeire-tests-staging"
+    condition     = local.cloudflare_tests_service_token_name == "bjj-platform-tests-staging"
     error_message = "Enabled tests token must be named <prefix><environment>."
   }
 }

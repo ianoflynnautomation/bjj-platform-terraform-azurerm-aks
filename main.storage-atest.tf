@@ -31,7 +31,7 @@ locals {
 
   # Lifecycle rules match on `<container>/<blob prefix>`. Matching the container
   # alone rather than `v1/runs/` covers every layout prefix a consumer might
-  # set (`azblob://acct/atest-history/bjjeire-java` writes under one), and the
+  # set (`azblob://acct/atest-history/bjj-platform` writes under one), and the
   # container holds nothing but run history, so there is nothing else to spare.
   atest_history_prefixes = [
     for container in values(var.storage_atest_containers) : "${container.name}/"

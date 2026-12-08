@@ -57,8 +57,8 @@ Kubernetes ServiceAccounts, in `system:serviceaccount:<namespace>:<name>` form.
 | Identity | Name | ServiceAccount subject | Azure access |
 |---|---|---|---|
 | `external_secrets` | `uami-extsecrets-<env>-<loc>` | `external-secrets:external-secrets` | `Key Vault Secrets User` |
-| `api` | `uami-bjjeire-api-<env>-<loc>` | `bjjeire:bjjeire-api` | `Storage Blob Data Reader` on the images account |
-| `seeder` | `uami-bjjeire-seeder-<env>-<loc>` | `bjjeire:bjjeire-seeder` | `Storage Blob Data Contributor` on the images account |
+| `api` | `uami-bjj-platform-api-<env>-<loc>` | `bjj-platform-app:bjj-platform-api` | `Storage Blob Data Reader` on the images account |
+| `seeder` | `uami-bjj-platform-seeder-<env>-<loc>` | `bjj-platform-app:bjj-platform-seeder` | `Storage Blob Data Contributor` on the images account |
 | `flux` | `uami-flux-<env>-<loc>` | six, see below | `Key Vault Secrets User` |
 | `tests_runner` | `uami-tests-runner-<env>-<loc>` | `actions-runner-system:gha-runner-scale-set` | `Tests.Invoke` app role on the API service principal |
 
@@ -72,7 +72,7 @@ each controller runs under its own ServiceAccount in `flux-system`:
 runner pod executing Playwright suites reaches Entra as this identity, so the
 in-cluster test runner needs no client secret. Its `Tests.Invoke` grant
 (`azuread_app_role_assignment.tests_runner_invoke`) is the same app role the
-`bjjeire-tests` service principal holds, given to a separate runtime identity.
+`bjj-platform-tests` service principal holds, given to a separate runtime identity.
 
 ## GitHub Actions identities
 
@@ -82,8 +82,8 @@ OIDC claims.
 | Identity | Name | Subjects | Azure access |
 |---|---|---|---|
 | `gha_terraform` | `uami-gha-tf-<env>-<loc>` | `environment:<env>`, `ref:refs/heads/main` | `Contributor` + `User Access Administrator` on the workload RG; `Storage Blob Data Contributor` on the state account |
-| `gha_pr_env` *(dev only)* | `uami-gha-prenv-<env>-<loc>` | `pull_request` and `ref:refs/heads/main`, on both `bjjeire-tests` and `bjjeire` | `AKS Cluster User Role` + custom namespace-admin role, both scoped to the cluster; `Storage Blob Data Reader` on the atest account |
-| `gha_atest_history` *(when enabled)* | `uami-atest-history-<env>-<loc>` | `ref:refs/heads/main` on both `bjjeire-tests` and `bjjeire` | `Storage Blob Data Contributor` on the atest account |
+| `gha_pr_env` *(dev only)* | `uami-gha-prenv-<env>-<loc>` | `pull_request` and `ref:refs/heads/main`, on both `bjj-platform-tests` and `bjj-platform` | `AKS Cluster User Role` + custom namespace-admin role, both scoped to the cluster; `Storage Blob Data Reader` on the atest account |
+| `gha_atest_history` *(when enabled)* | `uami-atest-history-<env>-<loc>` | `ref:refs/heads/main` on both `bjj-platform-tests` and `bjj-platform` | `Storage Blob Data Contributor` on the atest account |
 
 Three deliberate properties:
 
@@ -98,16 +98,16 @@ writes; `gha_pr_env` reads. A pull request scores against the trunk baseline and
 cannot amend it. That split is the reason the two identities exist separately
 rather than as one.
 
-**Two repositories mean two credentials.** `bjjeire` has GitHub's immutable
+**Two repositories mean two credentials.** `bjj-platform` has GitHub's immutable
 subject format enabled, so its subjects carry numeric IDs:
 
 ```
-repo:<org>@<owner_id>/<repo>@<repo_id>:ref:refs/heads/main    # bjjeire
-repo:<org>/<repo>:ref:refs/heads/main                          # bjjeire-tests
+repo:<org>@<owner_id>/<repo>@<repo_id>:ref:refs/heads/main    # bjj-platform
+repo:<org>/<repo>:ref:refs/heads/main                          # bjj-platform-tests
 ```
 
-`gha_atest_history` holds both. It previously trusted `bjjeire-tests` alone
-while the analyze job actually ran in `bjjeire`'s `ci-main`. The token exchange
+`gha_atest_history` holds both. It previously trusted `bjj-platform-tests` alone
+while the analyze job actually ran in `bjj-platform`'s `ci-main`. The token exchange
 failed with **AADSTS70021** (no matching federated identity record) and history
 was never written — which surfaces as flake verdicts reading "insufficient
 data" forever, indistinguishable from a new store still filling its window.
@@ -116,9 +116,9 @@ data" forever, indistinguishable from a new store still filling its window.
 
 | Registration | Purpose |
 |---|---|
-| `bjjeire-api-<env>` | API audience, `access_as_user` scope, `Tests.Invoke` app role. JWTs validated by Istio and the API. |
-| `bjjeire-spa-<env>` | SPA redirect URIs, pre-authorized on the API scope, MSAL in the browser. |
-| `bjjeire-tests-<env>` | Client credentials, `Tests.Invoke` on the API SP, secret stored in Key Vault. |
+| `bjj-platform-api-<env>` | API audience (identifier URI stays `api://bjjeire-api-<env>`, set by `app_registration_api_audience_name`), `access_as_user` scope, `Tests.Invoke` app role. JWTs validated by Istio and the API. |
+| `bjj-platform-spa-<env>` | SPA redirect URIs, pre-authorized on the API scope, MSAL in the browser. |
+| `bjj-platform-tests-<env>` | Client credentials, `Tests.Invoke` on the API SP, secret stored in Key Vault. |
 | Cloudflare Access IdP | OIDC provider for Zero Trust, callback to `<team>.cloudflareaccess.com`. |
 | oauth2-proxy | Provisioned, **not in the request path** — see [ADR-0004](../adr/0004-cloudflare-access-replaces-oauth2-proxy.md). |
 
@@ -134,11 +134,11 @@ defaults on for dev only):
 
 - **This repo's GitHub Environments** — `ARM_CLIENT_ID`, `ARM_TENANT_ID`,
   `ARM_SUBSCRIPTION_ID`, `TF_STATE_RG`, `TF_STATE_ACCOUNT`.
-- **`bjjeire` and `bjjeire-tests`** — `AZURE_CLIENT_ID` (the `gha_pr_env`
+- **`bjj-platform` and `bjj-platform-tests`** — `AZURE_CLIENT_ID` (the `gha_pr_env`
   client ID), `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, the tests app
   credentials, `AZURE_API_SCOPE`, `AZURE_AUTHORITY`, optional Cloudflare Access
   service token and Playwright user, and `ATEST_HISTORY_*`.
-- **`bjjeire` only** — `VITE_APP_MSAL_*` build args for the SPA. Stale values
+- **`bjj-platform` only** — `VITE_APP_MSAL_*` build args for the SPA. Stale values
   here bake a frontend that attaches JWTs the new API cannot validate; catalog
   GETs then return 401.
 
@@ -154,9 +154,9 @@ Order matters:
    Key Vault secrets, the tunnel CNAMEs, and rewrites `AZURE_CLIENT_ID` on the
    app and tests repos.
 2. Re-apply
-   [`bjjeire-terraform-gitops-flux-bootstrap`](https://github.com/ianoflynnautomation/bjjeire-terraform-gitops-flux-bootstrap)
+   [`bjjeire-terraform-gitops-bootstrap`](https://github.com/ianoflynnautomation/bjjeire-terraform-gitops-bootstrap)
    so its `workload-identity-config` ConfigMap picks up the new client IDs.
-3. Flux reconciles `bjjeire-gitops` using the new identities.
+3. Flux reconciles `bjj-platform-gitops` using the new identities.
 
 Skipping step 2 leaves ServiceAccount annotations pointing at client IDs that
 no longer exist. Pods start, then fail token exchange at first Azure call.

@@ -24,7 +24,7 @@ output "oauth2_proxy_client_id" {
 }
 
 output "storage_atest_history_account_name" {
-  description = "Storage account holding the atest run history. Set as the ATEST_HISTORY_ACCOUNT repository variable in bjjeire-java and bjjeire-tests; the analyze job gates every history step on it being non-empty, so leaving it unset simply disables persistence and the rest of the pipeline is unaffected."
+  description = "Storage account holding the atest run history. Set as the ATEST_HISTORY_ACCOUNT repository variable in bjj-platform and bjj-platform-tests; the analyze job gates every history step on it being non-empty, so leaving it unset simply disables persistence and the rest of the pipeline is unaffected."
   value       = one(module.storage_atest_history[*].name)
 }
 

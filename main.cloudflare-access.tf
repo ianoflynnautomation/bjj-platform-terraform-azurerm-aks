@@ -70,12 +70,12 @@ module "cloudflare_access_idp" {
   tests_service_token_policy_precedence = var.cloudflare_tests_service_token_policy_precedence
 }
 
-output "bjjeire_cloudflare_tests_service_token_client_id" {
+output "bjj_platform_cloudflare_tests_service_token_client_id" {
   description = "CF-Access-Client-Id header value for the tests service token. Null when cloudflare_tests_service_token_enabled = false."
   value       = module.cloudflare_access_idp.tests_service_token_client_id
 }
 
-output "bjjeire_cloudflare_tests_service_token_client_secret" {
+output "bjj_platform_cloudflare_tests_service_token_client_secret" {
   description = "CF-Access-Client-Secret header value for the tests service token. Sensitive. Stored in Key Vault."
   value       = module.cloudflare_access_idp.tests_service_token_client_secret
   sensitive   = true
